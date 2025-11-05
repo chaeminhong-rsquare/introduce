@@ -3,13 +3,16 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-}
-
-@theme inline {
+  /* 폰트 변수가 없는 환경을 대비한 안전한 폴백 */
+  --font-sans: var(--font-geist-sans, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial);
+  --font-mono: var(--font-geist-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* 애니메이션 강도 제어 변수 */
+  --motion-duration-fast: 200ms;
+  --motion-duration-normal: 600ms;
+  --motion-ease: cubic-bezier(.2,.9,.2,1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +25,206 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* --- Animations & Utilities --- */
+
+/* typing effect (JS로 동작하지만 기본 콘텐츠 제공) */
+.typing {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 28ch;
+  /* Prevent layout shift when empty: reserve vertical space and align with caret */
+  min-height: 1.5rem; /* matches .blink height (h-6) */
+  vertical-align: middle;
+}
+
+/* When the element is empty, inject a single invisible space so it keeps dimensions without showing text */
+.typing:empty::after {
+  content: "\00a0"; /* non-breaking space */
+  display: inline-block;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+@keyframes typing {
+  0% { max-width: 0ch; }
+  5% { max-width: 0ch; }
+  50% { max-width: 28ch; }
+  70% { max-width: 28ch; }
+  100% { max-width: 0ch; }
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent; }
+  50% { border-color: currentColor; }
+}
+
+.blink {
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+/* float animations for small pills and blobs */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.float { animation: float 4s ease-in-out infinite; }
+.float-slow { animation: float 6s ease-in-out infinite; }
+.float-slower { animation: float 8s ease-in-out infinite; }
+
+/* blob morphing */
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(10px, -10px) scale(1.05); }
+  66% { transform: translate(-10px, 10px) scale(0.95); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+.blob { animation: blob 8s ease-in-out infinite; }
+
+/* slow float for background decorative elements */
+@keyframes float-slow {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(6deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+.float-slow { animation: float-slow 12s ease-in-out infinite; }
+
+/* particles animation (subtle moving noise) */
+@keyframes particles {
+  0% { background-position: 0 0; }
+  100% { background-position: 1000px 1000px; }
+}
+
+.animate-particles {
+  background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), radial-gradient(rgba(0,0,0,0.02) 1px, transparent 1px);
+  background-size: 40px 40px, 80px 80px;
+  animation: particles 60s linear infinite;
+}
+
+/* gradient text animation */
+@keyframes gradientText {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-gradient-text, .animate-gradient-text * {
+  background-size: 200% 200%;
+  animation: gradientText 6s ease infinite;
+}
+
+/* shimmer */
+@keyframes shine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  transform: translateX(-100%);
+  animation: shine 1.8s linear infinite;
+}
+
+/* cards and slide-up */
+.card {
+  background: rgba(255,255,255,0.7);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 8px 20px rgba(2,6,23,0.08);
+  border: 1px solid rgba(2,6,23,0.04);
+  backdrop-filter: blur(6px);
+  transition: transform var(--motion-duration-normal) var(--motion-ease), box-shadow var(--motion-duration-normal) var(--motion-ease);
+}
+
+.dark .card, .dark .card * {
+  background: rgba(0,0,0,0.45);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(18px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.slide-up { opacity: 0; animation: slideUp 600ms cubic-bezier(.2,.9,.2,1) forwards; }
+
+/* buttons */
+.btn-neon {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #aece95, #7ce5cc);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(77,157,224,0.24), 0 0 30px rgba(255,209,102,0.08) inset;
+  transition: transform var(--motion-duration-fast) var(--motion-ease), box-shadow var(--motion-duration-fast) var(--motion-ease);
+}
+
+.btn-neon:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 30px rgba(77,157,224,0.3); }
+
+.btn-outline {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(2,6,23,0.08);
+  background: transparent;
+  color: inherit;
+  transition: transform var(--motion-duration-fast) var(--motion-ease), background var(--motion-duration-fast) var(--motion-ease);
+}
+
+.btn-outline:hover { transform: translateY(-3px); background: rgba(2,6,23,0.04); }
+
+/* pills */
+.pill {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(77,157,224,0.12), rgba(255,107,107,0.08));
+  border: 1px solid rgba(2,6,23,0.04);
+  font-weight: 600;
+}
+
+/* subtle fade-in helper */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+.fade-in { opacity: 0; animation: fadeIn 600ms ease forwards; }
+
+/* small helpers */
+.bg-clip-text { -webkit-background-clip: text; background-clip: text; }
+
+/* ensure dark mode compatibility */
+@media (prefers-color-scheme: dark) {
+  .card { background: rgba(12,12,12,0.6); border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+}
+
+/* utility for gradient animated headings */
+.animate-gradient-text { background-image: linear-gradient(90deg, #FF6B6B, #FFD166, #4D9DE0); }
+
+/* small responsive tweaks */
+@media (max-width: 640px) {
+  .text-5xl { font-size: 2rem; }
+}
+
+/* --- Reduced motion accessibility --- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .typing { animation: none !important; max-width: none !important; }
 }
